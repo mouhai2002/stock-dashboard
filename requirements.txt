@@ -1,6 +1,5 @@
 streamlit
-akshare>=1.20.44
 pandas
 numpy
-akshare-proxy-patch
+akshare>=1.20.8
 streamlit-autorefresh
