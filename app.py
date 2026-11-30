@@ -1,4 +1,4 @@
-import streamlimport streamlit as st
+import import streamlit as st
 import pandas as pd
 import numpy as np
 import akshare as ak
@@ -21,7 +21,7 @@ def load_trend():
     end = datetime.today()
     start = end - timedelta(days=400)
     
-    # 适配 akshare 新版接口
+    # 适配 akshare 最新版接口，使用新浪数据源
     df = ak.index_zh_daily_sina(symbol="sh000300")
     
     # 数据清洗与格式化
@@ -56,10 +56,10 @@ def signal_trend(df):
 @st.cache_data(ttl=1800, show_spinner="加载全市场成交额...")
 def load_turnover():
     try:
-        # 适配 akshare 新版接口：使用 stock_zh_a_spot_sina
+        # 适配 akshare 最新版接口，使用新浪数据源
         spot = ak.stock_zh_a_spot_sina()
         
-        # 新浪接口的列名可能包含 "成交额" 或 "amount"
+        # 兼容不同版本的列名（成交额或 amount）
         col = "成交额" if "成交额" in spot.columns else "amount"
         amt = pd.to_numeric(spot[col], errors="coerce")
         return amt.sum() / 1e8  # 亿元
