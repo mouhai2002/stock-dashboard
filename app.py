@@ -1,4 +1,4 @@
-import streamlit as st
+import streamlimport streamlit as st
 import pandas as pd
 import numpy as np
 import akshare as ak
@@ -21,8 +21,8 @@ def load_trend():
     end = datetime.today()
     start = end - timedelta(days=400)
     
-    # 彻底改用新浪接口获取沪深300历史数据
-    df = ak.stock_zh_index_daily(symbol="sh000300")
+    # 适配 akshare 新版接口
+    df = ak.index_zh_daily_sina(symbol="sh000300")
     
     # 数据清洗与格式化
     df['date'] = pd.to_datetime(df['date'])
@@ -31,7 +31,7 @@ def load_trend():
     # 截取近400天的数据
     df = df[df['date'] >= pd.to_datetime(start)]
     
-    # 将新浪的英文列名重命名为你原本代码里的中文列名，以兼容后续逻辑
+    # 将新浪的英文列名重命名为中文列名，以兼容后续逻辑
     df = df.rename(columns={'date': '日期', 'close': '收盘'})
     
     # 计算 MA60
@@ -56,18 +56,19 @@ def signal_trend(df):
 @st.cache_data(ttl=1800, show_spinner="加载全市场成交额...")
 def load_turnover():
     try:
-        # 彻底改用新浪接口获取全市场行情（不需要代理）
-        spot = ak.stock_zh_a_spot()
-        # 新浪接口直接包含 "成交额" 列
-        amt = pd.to_numeric(spot["成交额"], errors="coerce")
+        # 适配 akshare 新版接口：使用 stock_zh_a_spot_sina
+        spot = ak.stock_zh_a_spot_sina()
+        
+        # 新浪接口的列名可能包含 "成交额" 或 "amount"
+        col = "成交额" if "成交额" in spot.columns else "amount"
+        amt = pd.to_numeric(spot[col], errors="coerce")
         return amt.sum() / 1e8  # 亿元
     except Exception as e:
-        st.warning(f"新浪成交额获取超时或失败，返回0。错误: {e}")
+        st.warning(f"成交额获取失败: {e}")
         return 0.0
 
 # ================= 业务逻辑渲染 =================
 
-# 测试运行并展示
 try:
     df_trend = load_trend()
     trend_signal = signal_trend(df_trend)
